@@ -1,6 +1,6 @@
 import pytest
 
-from engine import MAX_CHARS, Translator, split_sentences
+from backend.engine import MAX_CHARS, Translator, split_sentences
 
 
 class FakeTranslator(Translator):

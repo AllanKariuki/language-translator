@@ -6,6 +6,15 @@ Unless noted otherwise, every score is on the held-out en–sw test split, measu
 
 ---
 
+## 2026-12-15: Repo layout
+
+### Changed
+- Python files moved into packages, run from the repo root: `backend/` (`api.py`, `app.py`, `engine.py`, `feedback.py`), `training/` (`prepare_data.py`, `train.py`, `evaluate.py`) and `scripts/` (`convert_ct2.py`, `export_feedback.py`, `translate.py`). Imports are now package-style (`from backend.engine import ...`). No behaviour change; `data/`, `models/` and `feedback.db` stay at the root.
+- Commands: `uvicorn api:app` → `uvicorn backend.api:app`; `python app.py` → `python -m backend.app`; `python prepare_data.py` / `train.py` / `evaluate.py` → `python -m training.prepare_data` / `training.train` / `training.evaluate`; `python convert_ct2.py` / `export_feedback.py` / `translate.py` → `python -m scripts.convert_ct2` / `scripts.export_feedback` / `scripts.translate`.
+- Deploying the Gradio demo to Hugging Face Spaces now needs a one-line root `app.py` (`from backend.app import main; main()`); see the README.
+
+---
+
 ## 2026-12-15: Feedback export
 
 ### Added

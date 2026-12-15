@@ -1,7 +1,7 @@
 """FastAPI service for translation and feedback.
 
 Usage:
-    uvicorn api:app --host 0.0.0.0 --port 8000
+    uvicorn backend.api:app --host 0.0.0.0 --port 8000
 
 Environment:
     MODEL_PATH    model dir (default: models/nllb-en-sw-ct2 if it exists,
@@ -17,8 +17,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from engine import LANGUAGES, Translator
-from feedback import FeedbackStore
+from backend.engine import LANGUAGES, Translator
+from backend.feedback import FeedbackStore
 
 
 class TranslateRequest(BaseModel):

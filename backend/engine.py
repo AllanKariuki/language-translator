@@ -1,7 +1,7 @@
 """Shared translation engine for the NLLB-200 English <-> Swahili model.
 
 Usage:
-    from engine import Translator
+    from backend.engine import Translator
 
     translator = Translator("models/nllb-en-sw-ct2")  # or "models/nllb-en-sw"
     print(translator.translate("Hello.", "eng_Latn", "swh_Latn"))

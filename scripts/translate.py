@@ -1,9 +1,9 @@
 """Live translation REPL (English <-> Kiswahili).
 
 Usage:
-    python translate.py                     # fine-tuned model (models/nllb-en-sw)
-    python translate.py --base              # base NLLB, works without training
-    python translate.py --direction sw-en
+    python -m scripts.translate                     # fine-tuned model (models/nllb-en-sw)
+    python -m scripts.translate --base              # base NLLB, works without training
+    python -m scripts.translate --direction sw-en
 
 Commands inside the REPL: :swap (flip direction), :quit
 """

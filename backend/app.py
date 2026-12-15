@@ -1,15 +1,15 @@
 """Gradio web demo for English <-> Swahili translation.
 
 Usage:
-    python app.py [--model PATH] [--port 7860] [--share]
+    python -m backend.app [--model PATH] [--port 7860] [--share]
 """
 import argparse
 import os
 
 import gradio as gr
 
-from engine import Translator
-from feedback import FeedbackStore
+from backend.engine import Translator
+from backend.feedback import FeedbackStore
 
 DIRECTIONS = {
     "English → Swahili": ("eng_Latn", "swh_Latn"),

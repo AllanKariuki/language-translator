@@ -4,9 +4,9 @@ Source: Rogendo/English-Swahili-Sentence-Pairs (~210k pairs, verified on HF Hub)
 (opus-100 does NOT include Swahili, despite older tutorials suggesting it.)
 
 Creates train/validation/test splits in the same {"translation": {"en", "sw"}}
-format that train.py and evaluate.py expect.
+format that training.train and training.evaluate expect.
 
-Usage: python prepare_data.py [--max-len 256] [--ratio 3.0]
+Usage: python -m training.prepare_data [--max-len 256] [--ratio 3.0]
 """
 import argparse
 
