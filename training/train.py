@@ -5,9 +5,9 @@ Every pair is used in both directions (en->sw and sw->en), so --max-samples
 the validation set, and training stops early once chrF stops improving.
 
 Usage:
-    python train.py --max-samples 100000 --epochs 1 --batch-size 4
+    python -m training.train --max-samples 100000 --epochs 1 --batch-size 4
 
-Run prepare_data.py first. Output model: models/nllb-en-sw
+Run python -m training.prepare_data first. Output model: models/nllb-en-sw
 """
 import argparse
 import gc
@@ -130,7 +130,7 @@ def main():
     parser.add_argument("--eval-samples", type=int, default=200, help="validation pairs (x2 directions)")
     parser.add_argument("--eval-steps", type=int, default=500)
     parser.add_argument("--patience", type=int, default=3, help="evals without chrF gain before stopping")
-    parser.add_argument("--extra-data", default=None, help="JSONL of extra pairs (see export_feedback.py); always included")
+    parser.add_argument("--extra-data", default=None, help="JSONL of extra pairs (see scripts/export_feedback.py); always included")
     parser.add_argument("--output", default="models/nllb-en-sw")
     args = parser.parse_args()
 
@@ -170,7 +170,7 @@ def main():
         greater_is_better=True,
         predict_with_generate=True,
         generation_max_length=MAX_LEN,
-        generation_num_beams=1,  # greedy keeps periodic evals fast; evaluate.py uses beams
+        generation_num_beams=1,  # greedy keeps periodic evals fast; training/evaluate.py uses beams
         logging_steps=100,
         report_to="none",
         # No fp16: unstable on MPS. Trainer auto-selects mps/cuda/cpu.

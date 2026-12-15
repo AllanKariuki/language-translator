@@ -14,7 +14,7 @@ Live text translation by fine-tuning **NLLB-200 (distilled, 600M)** on English�
 |---|---|---|
 | `Rogendo/English-Swahili-Sentence-Pairs` | Train + validation + test | ~210k pairs |
 
-`prepare_data.py` cleans this corpus and carves it into 96% train / 2% validation / 2% test. Evaluation runs on the held-out test split.
+`training/prepare_data.py` cleans this corpus and carves it into 96% train / 2% validation / 2% test. Evaluation runs on the held-out test split.
 
 > Note: many tutorials point to `Helsinki-NLP/opus-100` for en-sw, but that dataset does **not** actually include Swahili. FLORES-200 is the standard MT benchmark but is currently gated / script-based on the Hub and awkward to load, so we evaluate on a held-out split instead. You can add FLORES later once you've accepted its terms on Hugging Face.
 
@@ -27,18 +27,18 @@ python -m venv myenv && source myenv/bin/activate
 pip install -r requirements.txt
 
 # 1. Download + clean data
-python prepare_data.py
+python -m training.prepare_data
 
 # 2. Fine-tune (start small; scale up with --max-samples)
-python train.py --max-samples 100000 --epochs 1
+python -m training.train --max-samples 100000 --epochs 1
 
 # 3. Live translation REPL
-python translate.py                # uses your fine-tuned model
-python translate.py --base         # or the base NLLB model, no training needed
+python -m scripts.translate                # uses your fine-tuned model
+python -m scripts.translate --base         # or the base NLLB model, no training needed
 
 # 4. Benchmark (BLEU + chrF) on the held-out test split
-python evaluate.py --base --limit 200   # baseline to beat
-python evaluate.py
+python -m training.evaluate --base --limit 200   # baseline to beat
+python -m training.evaluate
 ```
 
 ## Web demo and API
@@ -46,19 +46,19 @@ python evaluate.py
 Convert the fine-tuned model to CTranslate2 int8 (much faster on CPU):
 
 ```bash
-python convert_ct2.py
+python -m scripts.convert_ct2
 ```
 
 Run the Gradio demo (self-contained, no server needed):
 
 ```bash
-python app.py
+python -m backend.app
 ```
 
 Run the FastAPI service:
 
 ```bash
-uvicorn api:app --host 0.0.0.0 --port 8000
+uvicorn backend.api:app --host 0.0.0.0 --port 8000
 ```
 
 Translate:
@@ -80,10 +80,10 @@ curl -X POST http://localhost:8000/feedback \
 ### Feedback → training data
 
 ```bash
-python export_feedback.py            # writes data/feedback.jsonl
+python -m scripts.export_feedback            # writes data/feedback.jsonl
 # review and edit the JSONL: corrections come from untrusted users
-python train.py --extra-data data/feedback.jsonl --max-samples 20000
-python evaluate.py --limit 200       # ship only if it beats the current scores
+python -m training.train --extra-data data/feedback.jsonl --max-samples 20000
+python -m training.evaluate --limit 200       # ship only if it beats the current scores
 ```
 
 Run tests:
@@ -95,8 +95,9 @@ python -m pytest
 ### Deploying the demo to Hugging Face Spaces
 
 1. Convert the model and upload the `models/nllb-en-sw-ct2` directory to a Hugging Face model repo.
-2. Create a Gradio Space and add `app.py`, `engine.py`, `feedback.py`, and `requirements.txt`.
-3. Point the model path at the uploaded repo (via `--model` or the default in `app.py`) and commit.
+2. Create a Gradio Space and add the `backend/` directory and `requirements.txt`.
+3. Spaces runs a root `app.py` as a script, so `from backend...` imports fail without an entrypoint. Add a one-line root `app.py`: `from backend.app import main; main()` (`backend/app.py` defines `main()` and calls it under `__main__`).
+4. Point the model path at the uploaded repo (via `--model` or the default in `backend/app.py`) and commit.
 
 ## React frontend
 
@@ -105,7 +106,7 @@ A Vite + React + TypeScript frontend lives in `frontend/` and talks to the FastA
 Start the backend (if not already running):
 
 ```bash
-uvicorn api:app --host 0.0.0.0 --port 8000
+uvicorn backend.api:app --host 0.0.0.0 --port 8000
 ```
 
 Then run the dev server:
@@ -127,7 +128,7 @@ VITE_API_URL=https://your-api.example.com pnpm run build
 In that case the browser calls the API directly, so start the backend with `CORS_ORIGINS` set to your frontend's origin:
 
 ```bash
-CORS_ORIGINS=https://your-frontend.example.com uvicorn api:app --host 0.0.0.0 --port 8000
+CORS_ORIGINS=https://your-frontend.example.com uvicorn backend.api:app --host 0.0.0.0 --port 8000
 ```
 
 Run the frontend tests:
@@ -144,10 +145,16 @@ cd frontend && pnpm run build
 
 ## Files
 
-- `prepare_data.py` — downloads the en-sw corpus, cleans (length ratio, dedupe), splits train/val/test, saves to `data/`
-- `train.py` — bidirectional fine-tuning (en→sw and sw→en in one model) with HF `Seq2SeqTrainer`
-- `translate.py` — interactive REPL; `:swap` flips direction, `:quit` exits
-- `evaluate.py` — BLEU + chrF on the held-out test split, both directions
+- `training/prepare_data.py` — downloads the en-sw corpus, cleans (length ratio, dedupe), splits train/val/test, saves to `data/`
+- `training/train.py` — bidirectional fine-tuning (en→sw and sw→en in one model) with HF `Seq2SeqTrainer`
+- `scripts/translate.py` — interactive REPL; `:swap` flips direction, `:quit` exits
+- `training/evaluate.py` — BLEU + chrF on the held-out test split, both directions
+- `backend/api.py` — FastAPI service (`/translate`, `/feedback`, `/languages`, `/health`)
+- `backend/app.py` — Gradio demo
+- `backend/engine.py` — translation engine (PyTorch or CTranslate2)
+- `backend/feedback.py` — SQLite feedback store
+- `scripts/convert_ct2.py` — converts the fine-tuned model to CTranslate2 int8
+- `scripts/export_feedback.py` — exports user corrections as training pairs
 - `frontend/` — Vite + React + TypeScript web UI (dev server proxies `/api` to the FastAPI service)
 
 ## Roadmap to local languages

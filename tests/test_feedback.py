@@ -1,6 +1,6 @@
 import pytest
 
-from feedback import FeedbackStore
+from backend.feedback import FeedbackStore
 
 
 def test_add_with_rating(tmp_path):

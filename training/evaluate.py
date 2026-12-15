@@ -1,11 +1,11 @@
 """Benchmark on the held-out test split: BLEU + chrF, both directions.
 
 Usage:
-    python evaluate.py                 # fine-tuned model
-    python evaluate.py --base          # base NLLB (your baseline to beat)
-    python evaluate.py --limit 200     # quicker run
+    python -m training.evaluate                 # fine-tuned model
+    python -m training.evaluate --base          # base NLLB (your baseline to beat)
+    python -m training.evaluate --limit 200     # quicker run
 
-Run prepare_data.py first (creates data/en-sw with a 'test' split).
+Run python -m training.prepare_data first (creates data/en-sw with a 'test' split).
 """
 import argparse
 import os
@@ -15,7 +15,7 @@ import torch
 from datasets import load_from_disk
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
-from engine import Translator
+from backend.engine import Translator
 
 BASE_MODEL = "facebook/nllb-200-distilled-600M"
 EN, SW = "eng_Latn", "swh_Latn"

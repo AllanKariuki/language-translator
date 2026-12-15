@@ -3,10 +3,10 @@
 Corrections come from untrusted users: review and edit the JSONL before training.
 Pairs already in the validation/test splits are dropped so evaluation stays clean.
 
-Usage: python export_feedback.py [--db feedback.db] [--data data/en-sw]
+Usage: python -m scripts.export_feedback [--db feedback.db] [--data data/en-sw]
                                  [--out data/feedback.jsonl] [--include-up]
 
-Then: python train.py --extra-data data/feedback.jsonl
+Then: python -m training.train --extra-data data/feedback.jsonl
 """
 import argparse
 import json
@@ -16,7 +16,7 @@ import sys
 
 from datasets import Dataset, load_from_disk
 
-from prepare_data import clean
+from training.prepare_data import clean
 
 LANGS = {"eng_Latn": "en", "swh_Latn": "sw"}
 
