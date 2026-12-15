@@ -6,6 +6,17 @@ Unless noted otherwise, every score is on the held-out en–sw test split, measu
 
 ---
 
+## 2026-12-15: React frontend
+
+### Added
+- `frontend/`: a Vite + React + TypeScript web UI for the FastAPI service, covering translation, feedback, languages and health. The dev server proxies `/api` to `localhost:8000`. Set `VITE_API_URL` at build time to point a build at a deployed API.
+- `api.py`: CORS is enabled only when `CORS_ORIGINS` is set (a comma-separated list of origins).
+
+### Changed
+- The frontend uses pnpm instead of npm. `pnpm-lock.yaml` replaces `package-lock.json`, and the README commands now use pnpm.
+
+---
+
 ## 2026-11-20: First fine-tuned model ([PR #1](https://github.com/AllanKariuki/language-translator/pull/1))
 
 ### Fixed (`train.py`)
