@@ -98,12 +98,57 @@ python -m pytest
 2. Create a Gradio Space and add `app.py`, `engine.py`, `feedback.py`, and `requirements.txt`.
 3. Point the model path at the uploaded repo (via `--model` or the default in `app.py`) and commit.
 
+## React frontend
+
+A Vite + React + TypeScript frontend lives in `frontend/` and talks to the FastAPI service.
+
+Start the backend (if not already running):
+
+```bash
+uvicorn api:app --host 0.0.0.0 --port 8000
+```
+
+Then run the dev server:
+
+```bash
+cd frontend
+pnpm install
+pnpm run dev
+```
+
+Open http://localhost:5173. In development, Vite proxies `/api` requests to `http://localhost:8000` (see `frontend/vite.config.ts`), so no CORS setup is needed.
+
+For a production build pointing at a deployed API, set `VITE_API_URL` at build time:
+
+```bash
+VITE_API_URL=https://your-api.example.com pnpm run build
+```
+
+In that case the browser calls the API directly, so start the backend with `CORS_ORIGINS` set to your frontend's origin:
+
+```bash
+CORS_ORIGINS=https://your-frontend.example.com uvicorn api:app --host 0.0.0.0 --port 8000
+```
+
+Run the frontend tests:
+
+```bash
+cd frontend && pnpm test
+```
+
+Type-check and bundle:
+
+```bash
+cd frontend && pnpm run build
+```
+
 ## Files
 
 - `prepare_data.py` — downloads the en-sw corpus, cleans (length ratio, dedupe), splits train/val/test, saves to `data/`
 - `train.py` — bidirectional fine-tuning (en→sw and sw→en in one model) with HF `Seq2SeqTrainer`
 - `translate.py` — interactive REPL; `:swap` flips direction, `:quit` exits
 - `evaluate.py` — BLEU + chrF on the held-out test split, both directions
+- `frontend/` — Vite + React + TypeScript web UI (dev server proxies `/api` to the FastAPI service)
 
 ## Roadmap to local languages
 

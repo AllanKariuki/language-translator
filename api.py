@@ -4,15 +4,17 @@ Usage:
     uvicorn api:app --host 0.0.0.0 --port 8000
 
 Environment:
-    MODEL_PATH   model dir (default: models/nllb-en-sw-ct2 if it exists,
-                 else models/nllb-en-sw)
-    FEEDBACK_DB  SQLite feedback db path (default: feedback.db)
+    MODEL_PATH    model dir (default: models/nllb-en-sw-ct2 if it exists,
+                  else models/nllb-en-sw)
+    FEEDBACK_DB   SQLite feedback db path (default: feedback.db)
+    CORS_ORIGINS  comma-separated list of allowed CORS origins (optional)
 """
 import os
 from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from engine import LANGUAGES, Translator
@@ -63,6 +65,15 @@ def create_app(translator=None, store=None):
             yield
 
         app = FastAPI(lifespan=lifespan)
+
+    cors_origins = os.environ.get("CORS_ORIGINS")
+    if cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=[o.strip() for o in cors_origins.split(",") if o.strip()],
+            allow_methods=["GET", "POST"],
+            allow_headers=["Content-Type"],
+        )
 
     @app.post("/translate", response_model=TranslateResponse)
     def translate(req: TranslateRequest):
