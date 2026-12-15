@@ -103,8 +103,8 @@ Then run the dev server:
 
 ```bash
 cd frontend
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 Open http://localhost:5173. In development, Vite proxies `/api` requests to `http://localhost:8000` (see `frontend/vite.config.ts`), so no CORS setup is needed.
@@ -112,7 +112,7 @@ Open http://localhost:5173. In development, Vite proxies `/api` requests to `htt
 For a production build pointing at a deployed API, set `VITE_API_URL` at build time:
 
 ```bash
-VITE_API_URL=https://your-api.example.com npm run build
+VITE_API_URL=https://your-api.example.com pnpm run build
 ```
 
 In that case the browser calls the API directly, so start the backend with `CORS_ORIGINS` set to your frontend's origin:
@@ -124,13 +124,13 @@ CORS_ORIGINS=https://your-frontend.example.com uvicorn api:app --host 0.0.0.0 --
 Run the frontend tests:
 
 ```bash
-cd frontend && npm test
+cd frontend && pnpm test
 ```
 
 Type-check and bundle:
 
 ```bash
-cd frontend && npm run build
+cd frontend && pnpm run build
 ```
 
 ## Files
