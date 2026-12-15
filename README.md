@@ -117,7 +117,7 @@ pnpm install
 pnpm run dev
 ```
 
-Open http://localhost:5173. In development, Vite proxies `/api` requests to `http://localhost:8000` (see `frontend/vite.config.ts`), so no CORS setup is needed.
+Open http://localhost:5173. It shows a landing page; the translator is at `http://localhost:5173/#/translate`. In development, Vite proxies `/api` requests to `http://localhost:8000` (see `frontend/vite.config.ts`), so no CORS setup is needed.
 
 For a production build pointing at a deployed API, set `VITE_API_URL` at build time:
 

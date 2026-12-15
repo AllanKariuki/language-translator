@@ -6,6 +6,18 @@ Unless noted otherwise, every score is on the held-out en–sw test split, measu
 
 ---
 
+## 2026-12-15: Frontend redesign
+
+### Changed
+- `frontend/`: restyled to the approved design (black, white and grey pill UI, Inter font). The translator now has From/To language pills, a white input card, a black output card and a single feedback bar. Existing behaviour is unchanged.
+- The translator's text box and suggestion field no longer show a blue focus outline.
+
+### Added
+- A landing page at `#/`; the translator lives at `#/translate` (hash routing, no new dependencies).
+- A language picker dialog (search, recently used, all languages from the API, and a static "Coming soon" list).
+
+---
+
 ## 2026-12-15: Repo layout
 
 ### Changed
@@ -21,6 +33,9 @@ Unless noted otherwise, every score is on the held-out en–sw test split, measu
 ### Added
 - `export_feedback.py`: turns user corrections in `feedback.db` into reviewable `data/feedback.jsonl` training pairs. Applies the `prepare_data.clean` filters and drops pairs found in the validation/test splits to prevent eval leakage. `--include-up` also exports thumbs-up outputs.
 - `train.py --extra-data PATH`: adds extra pairs (both directions) after `--max-samples` subsampling, so they are always included.
+
+---
+
 ## 2026-12-15: React frontend
 
 ### Added
