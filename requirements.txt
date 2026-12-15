@@ -6,6 +6,7 @@ sentencepiece
 sacrebleu
 evaluate
 ctranslate2
+faster-whisper
 fastapi
 uvicorn
 gradio

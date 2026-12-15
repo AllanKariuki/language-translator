@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
 import { getHealth, type Health } from './api';
 import Landing from './Landing';
+import Listen from './Listen';
 import Translator from './Translator';
 import './App.css';
 
-const isTranslateRoute = () => window.location.hash === '#/translate';
+const getRoute = () => window.location.hash;
 
 export default function App() {
-  const [translateView, setTranslateView] = useState(isTranslateRoute);
+  const [route, setRoute] = useState(getRoute);
   const [health, setHealth] = useState<Health | null>(null);
   const [online, setOnline] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const onHash = () => setTranslateView(isTranslateRoute());
+    const onHash = () => setRoute(getRoute());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -34,9 +35,7 @@ export default function App() {
     };
   }, []);
 
-  return translateView ? (
-    <Translator online={online} health={health} />
-  ) : (
-    <Landing online={online} health={health} />
-  );
+  if (route === '#/translate') return <Translator online={online} health={health} />;
+  if (route === '#/listen') return <Listen online={online} health={health} />;
+  return <Landing online={online} health={health} />;
 }
