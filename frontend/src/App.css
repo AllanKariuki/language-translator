@@ -453,8 +453,9 @@
   line-height: 1.45;
 }
 
-.input-card textarea:focus-visible {
-  outline-offset: 6px;
+.input-card textarea:focus-visible,
+.suggestion:focus-visible {
+  outline: none;
 }
 
 .io-foot {

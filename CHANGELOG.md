@@ -10,6 +10,7 @@ Unless noted otherwise, every score is on the held-out en–sw test split, measu
 
 ### Changed
 - `frontend/`: restyled to the approved design (black, white and grey pill UI, Inter font). The translator now has From/To language pills, a white input card, a black output card and a single feedback bar. Existing behaviour is unchanged.
+- The translator's text box and suggestion field no longer show a blue focus outline.
 
 ### Added
 - A landing page at `#/`; the translator lives at `#/translate` (hash routing, no new dependencies).
