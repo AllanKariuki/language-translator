@@ -1,9 +1,9 @@
 import json
 import sys
 
-import export_feedback
-from export_feedback import export_pairs
-from feedback import FeedbackStore
+from scripts import export_feedback
+from scripts.export_feedback import export_pairs
+from backend.feedback import FeedbackStore
 
 EN, SW = "eng_Latn", "swh_Latn"
 

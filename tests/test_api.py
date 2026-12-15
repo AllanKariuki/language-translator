@@ -1,9 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from api import create_app
-from engine import Translator
-from feedback import FeedbackStore
+from backend.api import create_app
+from backend.engine import Translator
+from backend.feedback import FeedbackStore
 
 
 class FakeTranslator(Translator):

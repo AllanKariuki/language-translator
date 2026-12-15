@@ -1,7 +1,7 @@
 """Convert the fine-tuned HF model to a CTranslate2 int8 model.
 
 Usage:
-    python convert_ct2.py [--model models/nllb-en-sw] [--output models/nllb-en-sw-ct2] [--force]
+    python -m scripts.convert_ct2 [--model models/nllb-en-sw] [--output models/nllb-en-sw-ct2] [--force]
 """
 import argparse
 import os

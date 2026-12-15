@@ -1,7 +1,7 @@
 """SQLite store for anonymous translation feedback.
 
 Usage:
-    from feedback import FeedbackStore
+    from backend.feedback import FeedbackStore
 
     store = FeedbackStore("feedback.db")
     store.add("eng_Latn", "swh_Latn", "Hello.", "Habari.", rating="up")
