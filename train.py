@@ -15,7 +15,7 @@ import gc
 import numpy as np
 import sacrebleu
 import torch
-from datasets import load_from_disk, concatenate_datasets
+from datasets import load_dataset, load_from_disk, concatenate_datasets
 from transformers import (
     AutoModelForSeq2SeqLM,
     AutoTokenizer,
@@ -130,6 +130,7 @@ def main():
     parser.add_argument("--eval-samples", type=int, default=200, help="validation pairs (x2 directions)")
     parser.add_argument("--eval-steps", type=int, default=500)
     parser.add_argument("--patience", type=int, default=3, help="evals without chrF gain before stopping")
+    parser.add_argument("--extra-data", default=None, help="JSONL of extra pairs (see export_feedback.py); always included")
     parser.add_argument("--output", default="models/nllb-en-sw")
     args = parser.parse_args()
 
@@ -138,6 +139,11 @@ def main():
 
     ds = load_from_disk("data/en-sw")
     train_data = build_split(ds["train"], tokenizer, args.max_samples)
+    if args.extra_data:
+        extra = load_dataset("json", data_files=args.extra_data, split="train")
+        extra_data = build_split(extra, tokenizer)
+        train_data = concatenate_datasets([train_data, extra_data]).shuffle(seed=42)
+        print(f"Added {len(extra_data)} extra examples from {args.extra_data}")
     eval_data = build_split(ds["validation"], tokenizer, args.eval_samples)
     print(f"Train: {len(train_data)}  Eval: {len(eval_data)}")
 
