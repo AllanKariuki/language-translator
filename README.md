@@ -77,6 +77,15 @@ curl -X POST http://localhost:8000/feedback \
   -d '{"source_text": "Hello.", "source_lang": "eng_Latn", "target_lang": "swh_Latn", "translation": "Habari.", "rating": "up"}'
 ```
 
+### Feedback → training data
+
+```bash
+python export_feedback.py            # writes data/feedback.jsonl
+# review and edit the JSONL: corrections come from untrusted users
+python train.py --extra-data data/feedback.jsonl --max-samples 20000
+python evaluate.py --limit 200       # ship only if it beats the current scores
+```
+
 Run tests:
 
 ```bash
