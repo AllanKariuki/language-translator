@@ -93,3 +93,18 @@ def test_feedback_bad_rating(client):
         },
     )
     assert r.status_code == 422
+
+
+def test_cors_header_when_env_set(monkeypatch, tmp_path):
+    monkeypatch.setenv("CORS_ORIGINS", "http://localhost:5173")
+    app = create_app(translator=FakeTranslator(), store=FeedbackStore(str(tmp_path / "cors.db")))
+    with TestClient(app) as client:
+        r = client.get("/health", headers={"Origin": "http://localhost:5173"})
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
+def test_cors_header_absent_without_env(tmp_path):
+    app = create_app(translator=FakeTranslator(), store=FeedbackStore(str(tmp_path / "nocors.db")))
+    with TestClient(app) as client:
+        r = client.get("/health", headers={"Origin": "http://localhost:5173"})
+    assert "access-control-allow-origin" not in r.headers
