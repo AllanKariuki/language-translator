@@ -1,34 +1,19 @@
 :root {
-  color-scheme: light dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color-scheme: light;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.5;
-  --bg: #f5f6f8;
-  --surface: #ffffff;
-  --text: #1c1c1e;
-  --muted: #6b7280;
-  --border: #e2e4e8;
-  --accent: #2563eb;
-  --accent-text: #ffffff;
+  --black: #0a0a0a;
+  --page: #f4f4f4;
+  --card: #ffffff;
+  --text: #0a0a0a;
+  --muted: #6b6b6b;
+  --placeholder: #767676;
+  --line: #cfcfcf;
+  --ok: #15803d;
   --danger: #b91c1c;
   --danger-bg: #fee2e2;
-  --ok: #15803d;
-  --ok-bg: #dcfce7;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121316;
-    --surface: #1c1d22;
-    --text: #e6e6e9;
-    --muted: #9ca3af;
-    --border: #2e3038;
-    --accent: #3b82f6;
-    --accent-text: #ffffff;
-    --danger: #f87171;
-    --danger-bg: #3a1d1d;
-    --ok: #4ade80;
-    --ok-bg: #16301f;
-  }
+  --radius-pill: 999px;
+  --radius-card: 32px;
 }
 
 * {
@@ -38,11 +23,31 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
+  background: var(--page);
   color: var(--text);
 }
 
 button,
+input,
 textarea {
   font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
 }
