@@ -8,15 +8,18 @@ Environment:
                   else models/nllb-en-sw)
     FEEDBACK_DB   SQLite feedback db path (default: feedback.db)
     CORS_ORIGINS  comma-separated list of allowed CORS origins (optional)
+    ASR_MODEL     faster-whisper model for /listen (default: large-v3-turbo)
 """
+import asyncio
 import os
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from backend.asr import Segmenter, Transcriber
 from backend.engine import LANGUAGES, Translator
 from backend.feedback import FeedbackStore
 
@@ -51,17 +54,19 @@ def default_model_path():
     return ct2 if os.path.exists(ct2) else "models/nllb-en-sw"
 
 
-def create_app(translator=None, store=None):
+def create_app(translator=None, store=None, transcriber=None):
     if translator is not None and store is not None:
         app = FastAPI()
         app.state.translator = translator
         app.state.store = store
+        app.state.transcriber = transcriber
     else:
 
         @asynccontextmanager
         async def lifespan(app):
             app.state.translator = Translator(os.environ.get("MODEL_PATH", default_model_path()))
             app.state.store = FeedbackStore(os.environ.get("FEEDBACK_DB", "feedback.db"))
+            app.state.transcriber = None  # loaded on the first /listen so /translate starts without the ASR model
             yield
 
         app = FastAPI(lifespan=lifespan)
@@ -107,6 +112,44 @@ def create_app(translator=None, store=None):
     @app.get("/health")
     def health():
         return {"status": "ok", "backend": app.state.translator.backend, "model": app.state.translator.model_name}
+
+    @app.websocket("/listen")
+    async def listen(ws: WebSocket, source_lang: str = "auto", target_lang: str = ""):
+        if (source_lang != "auto" and source_lang not in LANGUAGES) or target_lang not in LANGUAGES or source_lang == target_lang:
+            await ws.close(code=1008, reason="Unsupported language")
+            return
+        await ws.accept()
+        if app.state.transcriber is None:
+            # shortcut: two first connections at once may both load the model; add a lock if that matters
+            app.state.transcriber = await asyncio.to_thread(Transcriber, os.environ.get("ASR_MODEL", "large-v3-turbo"))
+        seg = Segmenter()
+        try:
+            while True:
+                data = await ws.receive_bytes()
+                for audio in seg.feed(data):
+                    try:
+                        text, lang = await asyncio.to_thread(app.state.transcriber.transcribe, audio, source_lang)
+                        if not text:
+                            continue
+                        if lang is None:
+                            translation = ""
+                        elif lang == target_lang:
+                            translation = text
+                        else:
+                            translation = await asyncio.to_thread(app.state.translator.translate, text, lang, target_lang)
+                        await ws.send_json(
+                            {
+                                "type": "phrase",
+                                "source_text": text,
+                                "source_lang": lang,
+                                "translation": translation,
+                                "target_lang": target_lang,
+                            }
+                        )
+                    except (ValueError, RuntimeError) as e:  # one bad phrase must not end the session
+                        await ws.send_json({"type": "error", "detail": str(e)})
+        except WebSocketDisconnect:
+            return
 
     return app
 

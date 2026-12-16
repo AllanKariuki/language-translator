@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, translate } from './api';
+import { ApiError, listenUrl, translate } from './api';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -69,5 +69,13 @@ describe('translate', () => {
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(0);
     expect(err.detail).toBe('Cannot reach the translation server');
+  });
+});
+
+describe('listenUrl', () => {
+  it('builds a ws URL on the current host for the relative base', () => {
+    expect(listenUrl('auto', 'swh_Latn')).toBe(
+      `ws://${location.host}/api/listen?source_lang=auto&target_lang=swh_Latn`,
+    );
   });
 });

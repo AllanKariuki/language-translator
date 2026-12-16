@@ -143,6 +143,12 @@ Type-check and bundle:
 cd frontend && pnpm run build
 ```
 
+### Listen mode
+
+Open `http://localhost:5173/#/listen`, choose Auto-detect (or a source language) and a target language, then tap Start listening. Speech near the microphone appears as a translated transcript. The backend serves it over the `/listen` WebSocket using faster-whisper; set `ASR_MODEL` to change the model (default `large-v3-turbo`, about 1.6 GB downloaded on first start).
+
+The browser only allows microphone access on `localhost` or HTTPS, so a phone on your LAN needs HTTPS. Chrome, Edge and Safari are the targets; Firefox may reject a 16 kHz audio context.
+
 ## Files
 
 - `training/prepare_data.py` — downloads the en-sw corpus, cleans (length ratio, dedupe), splits train/val/test, saves to `data/`

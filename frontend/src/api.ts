@@ -91,3 +91,10 @@ export function getLanguages(): Promise<Languages> {
 export function getHealth(): Promise<Health> {
   return request<Health>('/health');
 }
+
+export function listenUrl(source: string, target: string): string {
+  const root = /^https?:\/\//.test(BASE)
+    ? BASE.replace(/^http/, 'ws')
+    : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${BASE}`;
+  return `${root}/listen?source_lang=${encodeURIComponent(source)}&target_lang=${encodeURIComponent(target)}`;
+}

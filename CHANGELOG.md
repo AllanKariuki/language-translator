@@ -6,6 +6,23 @@ Unless noted otherwise, every score is on the held-out en–sw test split, measu
 
 ---
 
+## 2026-12-15: Listen mode
+
+### Added
+- `/listen` WebSocket in `backend/api.py`: the browser streams 16 kHz mono int16 microphone audio, the server cuts it into phrases (600 ms of quiet, or 15 s at most) and replies with `{"type":"phrase", ...}` messages holding the source text, detected language and translation. With source `auto`, text already in the target language passes through untranslated; an unsupported detected language is sent with an empty translation.
+- `backend/asr.py`: `Transcriber` (faster-whisper `large-v3-turbo`, int8 on CPU or float16 on the Apple GPU, built-in VAD filter) and `Segmenter` (RMS energy phrase cutter). Set `ASR_MODEL` to use another model. The first start downloads about 1.6 GB of model weights.
+- Frontend `#/listen` page (`Listen.tsx`, `public/pcm-worklet.js`) with Auto-detect or fixed source language, a target picker, Start/Stop and a scrolling transcript with a "Show original" toggle; a "Listen" button on the landing page.
+- `faster-whisper` in `requirements.txt`; tests in `tests/test_listen.py` and `frontend/src/Listen.test.tsx`.
+- `websockets` in `requirements.txt`: without it uvicorn answers WebSocket upgrades with 404, so `/listen` could not connect.
+
+### Changed
+- `frontend/vite.config.ts`: the `/api` dev proxy now forwards WebSockets.
+- `frontend/src/App.tsx`: hash routing now handles `#/`, `#/translate` and `#/listen`.
+- The ASR model loads on the first `/listen` connection, not at startup, so `/translate` is available while Whisper downloads or loads.
+- Whisper runs on the Apple GPU (CTranslate2 MPS backend) when available: a 4 s phrase now returns in about 2 s after speech ends, versus about 9 s on CPU.
+
+---
+
 ## 2026-12-15: Frontend redesign
 
 ### Changed

@@ -31,10 +31,13 @@ export default function Landing({ online, health }: { online: boolean | null; he
             A translator fine-tuned on English–Kiswahili text. Rate translations and suggest fixes
             to help it get better.
           </p>
-          <div>
+          <div className="hero-actions">
             <a className="btn-pill btn-dark btn-lg" href="#/translate">
               Start translating
               <ArrowRightIcon />
+            </a>
+            <a className="btn-pill btn-light btn-lg" href="#/listen">
+              Listen
             </a>
           </div>
           <ul className="points">

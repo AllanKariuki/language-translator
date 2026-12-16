@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react';
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Flag from './Flag';
 import { CheckCircleIcon, CloseIcon, SearchIcon } from './Icons';
 import type { Languages } from './api';
@@ -11,9 +11,10 @@ interface Props {
   current: string;
   onPick: (code: string) => void;
   onClose: () => void;
+  extra?: ReactNode;
 }
 
-export default function LanguagePicker({ title, languages, current, onPick, onClose }: Props) {
+export default function LanguagePicker({ title, languages, current, onPick, onClose, extra }: Props) {
   const titleId = useId();
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
@@ -69,6 +70,7 @@ export default function LanguagePicker({ title, languages, current, onPick, onCl
 
         <h3 className="picker-section">All languages</h3>
         <div className="lang-list">
+          {extra}
           {rows.map(([code, name]) => (
             <button key={code} type="button" className="lang-row" onClick={() => onPick(code)}>
               <Flag code={code} name={name} size={44} />
