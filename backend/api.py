@@ -66,7 +66,7 @@ def create_app(translator=None, store=None, transcriber=None):
         async def lifespan(app):
             app.state.translator = Translator(os.environ.get("MODEL_PATH", default_model_path()))
             app.state.store = FeedbackStore(os.environ.get("FEEDBACK_DB", "feedback.db"))
-            app.state.transcriber = Transcriber(os.environ.get("ASR_MODEL", "large-v3-turbo"))
+            app.state.transcriber = None  # loaded on the first /listen so /translate starts without the ASR model
             yield
 
         app = FastAPI(lifespan=lifespan)
@@ -119,6 +119,9 @@ def create_app(translator=None, store=None, transcriber=None):
             await ws.close(code=1008, reason="Unsupported language")
             return
         await ws.accept()
+        if app.state.transcriber is None:
+            # shortcut: two first connections at once may both load the model; add a lock if that matters
+            app.state.transcriber = await asyncio.to_thread(Transcriber, os.environ.get("ASR_MODEL", "large-v3-turbo"))
         seg = Segmenter()
         try:
             while True:

@@ -9,6 +9,7 @@ ctranslate2
 faster-whisper
 fastapi
 uvicorn
+websockets
 gradio
 pytest
 httpx
